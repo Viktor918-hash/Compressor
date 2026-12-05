@@ -7,7 +7,7 @@ import { detectVideoExt } from "../../utils/fileSignature";
 import { getVideoMeta, scaleToHeight } from "../../utils/videoMeta";
 import {
   RECOMMENDED_MAX_HEIGHT,
-  estimateHeightForTarget,
+  planForTarget,
   toVideoBytes,
   validateCustomTarget,
 } from "./videoSizeTarget";
@@ -62,12 +62,14 @@ export const compressVideo = async (
   const meta = await getVideoMeta(file);
 
   let resolution;
+  let quality;
   let info = null;
   if (meta) {
-    const targetHeight =
-      mode === "custom"
-        ? estimateHeightForTarget(meta, file.size, targetBytes)
-        : RECOMMENDED_MAX_HEIGHT;
+    // round 46: "Свій розмір" керує насамперед якістю (crf), а не лише
+    // роздільністю — див. planForTarget у videoSizeTarget.js
+    const plan = mode === "custom" ? planForTarget(meta, file.size, targetBytes) : null;
+    if (plan) quality = { crf: plan.crf, audioBitrate: plan.audioBitrate };
+    const targetHeight = plan ? plan.height : RECOMMENDED_MAX_HEIGHT;
     const { width, height } = scaleToHeight(meta.width, meta.height, targetHeight);
     // Не шлемо width/height, якщо результат і так рівний оригіналу —
     // нема сенсу просити CloudConvert масштабувати в ту саму роздільність.
@@ -88,7 +90,10 @@ export const compressVideo = async (
     signal,
     onProgress,
     textKeys: TEXT_KEYS,
-    extraPayload: resolution ? { resolution } : undefined,
+    extraPayload:
+      resolution || quality
+        ? { ...(resolution && { resolution }), ...(quality && { quality }) }
+        : undefined,
   });
 
   if (info) infoByBlob.set(blob, info);

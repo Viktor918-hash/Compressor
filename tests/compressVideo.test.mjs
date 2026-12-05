@@ -7,7 +7,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  MAX_CRF,
+  MIN_CRF,
+  audioKbpsForBudget,
   estimateHeightForTarget,
+  planForTarget,
   toVideoBytes,
   validateCustomTarget,
 } from "../src/components/CompressVideo/videoSizeTarget.js";
@@ -85,4 +89,42 @@ test("estimateHeightForTarget: однакова ціль і джерело (за
   const fileSize = 50_000_000;
   const height = estimateHeightForTarget(meta, fileSize, fileSize - 1); // майже той самий розмір
   assert.equal(height, meta.height);
+});
+
+// ── round 46: planForTarget — "Свій розмір" керує якістю (crf) ───────────
+
+const META_1080 = { width: 1920, height: 1080, duration: 60 };
+
+test("planForTarget: помірна ціль → повна роздільність, якість вища за дефолт CloudConvert (crf < 23)", () => {
+  // 100 МБ → 80 МБ: раніше це все одно давало "максимальне" стиснення
+  const plan = planForTarget(META_1080, 100_000_000, 80_000_000);
+  assert.equal(plan.height, 1080);
+  assert.ok(plan.crf < 23, `crf ${plan.crf}`);
+  assert.ok(plan.crf >= MIN_CRF);
+  assert.equal(plan.audioBitrate, 128);
+});
+
+test("planForTarget: менша ціль → вищий crf (монотонно)", () => {
+  const a = planForTarget(META_1080, 100_000_000, 80_000_000);
+  const b = planForTarget(META_1080, 100_000_000, 40_000_000);
+  const c = planForTarget(META_1080, 100_000_000, 15_000_000);
+  assert.ok(a.crf < b.crf && b.crf <= c.crf, `${a.crf} ${b.crf} ${c.crf}`);
+});
+
+test("planForTarget: дуже мала ціль → MAX_CRF і зменшена роздільність, аудіо урізане", () => {
+  const plan = planForTarget(META_1080, 200_000_000, 3_000_000);
+  assert.equal(plan.crf, MAX_CRF);
+  assert.ok(plan.height < 1080);
+  assert.ok(plan.height >= Math.round(1080 * Math.sqrt(0.1)) - 1);
+  assert.equal(plan.audioBitrate, 64);
+});
+
+test("planForTarget: невідома тривалість → null (запасний 'рекомендований' режим)", () => {
+  assert.equal(planForTarget({ width: 1920, height: 1080, duration: null }, 1e8, 5e7), null);
+});
+
+test("audioKbpsForBudget: пороги", () => {
+  assert.equal(audioKbpsForBudget(400_000), 64);
+  assert.equal(audioKbpsForBudget(1_000_000), 96);
+  assert.equal(audioKbpsForBudget(5_000_000), 128);
 });

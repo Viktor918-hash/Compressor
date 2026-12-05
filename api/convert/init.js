@@ -23,22 +23,35 @@ export const MAX_DIRECT_FILE_SIZE = 50 * 1024 * 1024;
 // claude/compressphoto-video-compressor-spec.md.
 const MAX_VIDEO_FILE_SIZE = 200 * 1024 * 1024;
 
+// round 46: таймаут convert-таска на CloudConvert (секунди) — межа витрат
+// на одне завдання, якщо хтось надішле файл, більший за заявлений fileSize.
+const DOC_TIMEOUT_SEC = 180;
+const VIDEO_TIMEOUT_SEC = 600;
+
+// Допустимі параметри якості відео від клієнта (CompressVideo/videoSizeTarget.js)
+const MIN_CRF = 18;
+const MAX_CRF = 35;
+const AUDIO_BITRATES = [64, 96, 128];
+
 const TOOLS = {
   "word-to-pdf": {
     acceptedExt: ["docx", "doc"],
     outputFormat: "pdf",
     maxFileSize: MAX_DIRECT_FILE_SIZE,
+    timeoutSec: DOC_TIMEOUT_SEC,
   },
   "pdf-to-word": {
     acceptedExt: ["pdf"],
     outputFormat: "docx",
     maxFileSize: MAX_DIRECT_FILE_SIZE,
+    timeoutSec: DOC_TIMEOUT_SEC,
   },
   "compress-video": {
     acceptedExt: ["mp4", "mov", "avi", "webm", "mkv"],
     outputFormat: "mp4",
     maxFileSize: MAX_VIDEO_FILE_SIZE,
     isVideo: true,
+    timeoutSec: VIDEO_TIMEOUT_SEC,
   },
   // Раунд 24: прості конвертери формату (MOV/MKV/WEBM → MP4) — кожен
   // приймає ЛИШЕ свій один вхідний формат (на відміну від compress-video,
@@ -54,18 +67,21 @@ const TOOLS = {
     outputFormat: "mp4",
     maxFileSize: MAX_VIDEO_FILE_SIZE,
     isVideo: true,
+    timeoutSec: VIDEO_TIMEOUT_SEC,
   },
   "convert-mkv-to-mp4": {
     acceptedExt: ["mkv"],
     outputFormat: "mp4",
     maxFileSize: MAX_VIDEO_FILE_SIZE,
     isVideo: true,
+    timeoutSec: VIDEO_TIMEOUT_SEC,
   },
   "convert-webm-to-mp4": {
     acceptedExt: ["webm"],
     outputFormat: "mp4",
     maxFileSize: MAX_VIDEO_FILE_SIZE,
     isVideo: true,
+    timeoutSec: VIDEO_TIMEOUT_SEC,
   },
 };
 
@@ -112,7 +128,9 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body && typeof req.body === "object" ? req.body : {};
-    const { type, filename, declaredExt, fileSize, resolution } = body;
+    const { type, filename, declaredExt, resolution, quality } = body;
+    // Число, а не будь-що: рядок "abc" інакше проходив обидві перевірки нижче
+    const fileSize = Number(body.fileSize);
 
     const tool = TOOLS[type];
     if (!tool) {
@@ -120,7 +138,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    if (!fileSize || fileSize <= 0) {
+    if (!Number.isFinite(fileSize) || fileSize <= 0) {
       sendError(res, 400, "EMPTY_FILE");
       return;
     }
@@ -146,6 +164,16 @@ export default async function handler(req, res) {
       }
     }
 
+    // quality — лише для compress-video ("Свій розмір", round 46): crf і
+    // бітрейт аудіо; невалідні значення мовчки ігноруються (як resolution).
+    let crf, audioBitrate;
+    if (type === "compress-video" && quality && typeof quality === "object") {
+      if (Number.isInteger(quality.crf) && quality.crf >= MIN_CRF && quality.crf <= MAX_CRF) {
+        crf = quality.crf;
+      }
+      if (AUDIO_BITRATES.includes(quality.audioBitrate)) audioBitrate = quality.audioBitrate;
+    }
+
     // Ліміт (fail-closed: якщо облік недоступний — не конвертуємо)
     const usage = await checkAndConsumeUsage(req);
     if (usage.unavailable) {
@@ -164,8 +192,9 @@ export default async function handler(req, res) {
       inputFormat: declaredExt,
       outputFormat: tool.outputFormat,
       convertOptions: tool.isVideo
-        ? buildVideoConvertOptions({ width: videoWidth, height: videoHeight })
+        ? buildVideoConvertOptions({ width: videoWidth, height: videoHeight, crf, audioBitrate })
         : undefined,
+      timeoutSec: tool.timeoutSec,
     });
 
     res.status(200).json({

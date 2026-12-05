@@ -96,3 +96,77 @@ export function estimateHeightForTarget(meta, fileSize, targetBytes) {
 
   return Math.round(meta.height * Math.sqrt(scale));
 }
+
+// ─────────────────────────────────────────────────────────────────────────
+// План стиснення під цільовий розмір (round 46).
+//
+// Раніше режим "Свій розмір" міняв лише роздільність, а якість кодування
+// лишалась дефолтною CloudConvert (crf 23) — а саме crf, а не роздільність,
+// найбільше визначає розмір. Тож навіть ціль "трохи менше за оригінал"
+// давала файл у рази менший — фактично завжди "максимальне" стиснення.
+//
+// Тепер спершу підбираємо crf (якість) при ПОВНІЙ роздільності, і лише
+// якщо навіть найгірша допустима якість не вкладається в ціль — додатково
+// зменшуємо роздільність. crf і audio_bitrate — задокументовані параметри
+// CloudConvert для mp4 (GET /v2/convert/formats?...&include=options).
+//
+// Модель (приблизна — точний розмір без 2-прохідного кодування не
+// гарантується, тому note.targetApprox у UI лишається):
+//  - оригінал з телефону/камери вважаємо рівним за якістю x264 crf
+//    SOURCE_EQUIV_CRF (апаратні кодеки телефонів дають великий бітрейт);
+//  - кожні +6 crf ≈ удвічі менший бітрейт;
+//  - бітрейт ≈ пікселі^0.75 (менша роздільність стискається гірше за
+//    лінійну пропорцію), тож висота = частка^(1/1.5).
+// SAFETY лишає запас, щоб результат радше був трохи меншим за ціль, ніж
+// більшим (типовий сценарій — ліміт месенджера/пошти, перевищувати не можна).
+export const SOURCE_EQUIV_CRF = 18;
+export const MIN_CRF = 18;
+export const MAX_CRF = 30;
+const TARGET_SAFETY = 0.9;
+const CRF_DOUBLING_STEP = 6;
+const PIXEL_BITRATE_EXP = 0.75;
+
+/** Бітрейт аудіо (кбіт/с) за загальним бюджетом: на малих цілях ріжемо аудіо */
+export function audioKbpsForBudget(totalBps) {
+  if (totalBps < 600_000) return 64;
+  if (totalBps < 1_500_000) return 96;
+  return 128;
+}
+
+/**
+ * @param {{width:number, height:number, duration:number|null}} meta
+ * @param {number} fileSize
+ * @param {number} targetBytes
+ * @returns {{height:number, crf:number, audioBitrate:number} | null}
+ *   null — тривалість невідома, план порахувати неможливо (викликач
+ *   повертається до "рекомендованого" режиму).
+ */
+export function planForTarget(meta, fileSize, targetBytes) {
+  if (!meta?.duration || meta.duration <= 0 || !meta.height) return null;
+
+  const totalTargetBps = (targetBytes * TARGET_SAFETY * 8) / meta.duration;
+  const audioBitrate = audioKbpsForBudget(totalTargetBps);
+
+  const sourceBps = (fileSize * 8) / meta.duration;
+  const sourceVideoBps = Math.max(sourceBps - AUDIO_BITRATE_RESERVE_BPS, MIN_VIDEO_BITRATE_BPS);
+  const targetVideoBps = Math.max(totalTargetBps - audioBitrate * 1000, MIN_VIDEO_BITRATE_BPS);
+  const ratio = Math.min(1, targetVideoBps / sourceVideoBps);
+
+  const crfNeeded = SOURCE_EQUIV_CRF - CRF_DOUBLING_STEP * Math.log2(ratio);
+  if (crfNeeded <= MAX_CRF) {
+    return {
+      height: meta.height,
+      crf: Math.min(MAX_CRF, Math.max(MIN_CRF, Math.round(crfNeeded))),
+      audioBitrate,
+    };
+  }
+
+  // Навіть MAX_CRF замало — решту стиснення добираємо роздільністю
+  const ratioAtMaxCrf = 2 ** (-(MAX_CRF - SOURCE_EQUIV_CRF) / CRF_DOUBLING_STEP);
+  const pixelRatio = Math.max(MIN_SCALE, (ratio / ratioAtMaxCrf) ** (1 / PIXEL_BITRATE_EXP));
+  return {
+    height: Math.round(meta.height * Math.sqrt(pixelRatio)),
+    crf: MAX_CRF,
+    audioBitrate,
+  };
+}

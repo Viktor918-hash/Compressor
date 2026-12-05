@@ -268,6 +268,7 @@ test("init: compress-video з resolution → convert-таск отримує vid
     input: "upload-file",
     output_format: "mp4",
     video_codec: "x264",
+    timeout: 600,
     width: 1280,
     height: 720,
     input_format: "mp4",
@@ -288,6 +289,7 @@ test("init: compress-video без resolution → convert-таск без width/h
     input: "upload-file",
     output_format: "mp4",
     video_codec: "x264",
+    timeout: 600,
     input_format: "mov",
   });
 });
@@ -367,6 +369,8 @@ for (const [type, ext] of [
       input: "upload-file",
       output_format: "mp4",
       video_codec: "x264",
+      timeout: 600,
+    timeout: 600,
       input_format: ext,
     });
     assert.equal(rpcCalls.length, 1);
@@ -418,6 +422,8 @@ for (const [type, ext] of [
       input: "upload-file",
       output_format: "mp4",
       video_codec: "x264",
+      timeout: 600,
+    timeout: 600,
       width: 640,
       height: 360,
       input_format: ext,
@@ -474,4 +480,74 @@ test("cancel: невалідний/відсутній jobId → все одно 
   const r = await run(cancelH, {});
   assert.equal(r.code, 204);
   assert.equal(ccCalls.length, 0);
+});
+
+// ── round 46: таймаут, quality (crf/audio_bitrate), тип fileSize ─────────
+
+test("init: word-to-pdf → convert-таск має timeout 180", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "word-to-pdf",
+    filename: "a.docx",
+    declaredExt: "docx",
+    fileSize: 1024,
+  });
+  assert.equal(r.code, 200);
+  assert.equal(lastCreateBody.tasks["convert-file"].timeout, 180);
+});
+
+test("init: fileSize рядком-не-числом → 400 EMPTY_FILE, квота не списується", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "compress-video",
+    filename: "a.mp4",
+    declaredExt: "mp4",
+    fileSize: "abc",
+  });
+  assert.deepEqual([r.code, r.body.error], [400, "EMPTY_FILE"]);
+  assert.equal(rpcCalls.length, 0);
+  assert.equal(ccCalls.length, 0);
+});
+
+test("init: compress-video з quality → convert-таск отримує crf і audio_bitrate", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "compress-video",
+    filename: "a.mp4",
+    declaredExt: "mp4",
+    fileSize: 10 * 1024 * 1024,
+    quality: { crf: 24, audioBitrate: 96 },
+  });
+  assert.equal(r.code, 200);
+  const task = lastCreateBody.tasks["convert-file"];
+  assert.equal(task.crf, 24);
+  assert.equal(task.audio_bitrate, 96);
+});
+
+test("init: compress-video з невалідною quality → ігнорується", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "compress-video",
+    filename: "a.mp4",
+    declaredExt: "mp4",
+    fileSize: 10 * 1024 * 1024,
+    quality: { crf: 51, audioBitrate: 320 },
+  });
+  assert.equal(r.code, 200);
+  const task = lastCreateBody.tasks["convert-file"];
+  assert.equal(task.crf, undefined);
+  assert.equal(task.audio_bitrate, undefined);
+});
+
+test("init: quality для convert-mov-to-mp4 ігнорується (лише compress-video)", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "convert-mov-to-mp4",
+    filename: "a.mov",
+    declaredExt: "mov",
+    fileSize: 10 * 1024 * 1024,
+    quality: { crf: 24, audioBitrate: 96 },
+  });
+  assert.equal(r.code, 200);
+  assert.equal(lastCreateBody.tasks["convert-file"].crf, undefined);
 });

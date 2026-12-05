@@ -204,7 +204,7 @@ function authHeadersFor(apiKey) {
  * (video_codec, width, height — див. createVideoDirectUploadJob нижче);
  * для word/pdf лишається {} як і раніше.
  */
-export async function createDirectUploadJob({ inputFormat, outputFormat, convertOptions }) {
+export async function createDirectUploadJob({ inputFormat, outputFormat, convertOptions, timeoutSec }) {
   const apiKey = process.env.CLOUDCONVERT_API_KEY;
   if (!apiKey) {
     throw new ConvertError(
@@ -222,6 +222,11 @@ export async function createDirectUploadJob({ inputFormat, outputFormat, convert
     ...convertOptions,
   };
   if (inputFormat) convertTask.input_format = inputFormat;
+  // round 46: верхня межа часу (а отже й кредитів) на одне завдання.
+  // fileSize у /api/convert/init — лише заява клієнта, а файл іде прямо в
+  // CloudConvert, тож без цього надто великий файл міг би обробляться годинами
+  // (дефолтний таймаут CloudConvert — 5 годин).
+  if (Number.isInteger(timeoutSec) && timeoutSec > 0) convertTask.timeout = timeoutSec;
 
   const createJobRes = await timedFetch(
     `${CLOUDCONVERT_API}/jobs`,
@@ -333,11 +338,18 @@ export async function cancelDirectUploadJob(jobId) {
 //
 // width/height обчислюються на клієнті з реальних розмірів відео
 // (CompressVideo/convertCompressVideo.js) і завжди парні числа (вимога H264-енкодерів).
-export function buildVideoConvertOptions({ width, height } = {}) {
+//
+// round 46: crf і audio_bitrate — тепер підтверджені параметри (публічний
+// GET /v2/convert/formats?filter[input_format]=mov&filter[output_format]=mp4
+// &include=options: crf 0–51, дефолт 23; audio_bitrate, дефолт 128).
+// Межі значень перевіряє api/convert/init.js.
+export function buildVideoConvertOptions({ width, height, crf, audioBitrate } = {}) {
   const options = { video_codec: "x264" };
   if (Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0) {
     options.width = width;
     options.height = height;
   }
+  if (Number.isInteger(crf)) options.crf = crf;
+  if (Number.isInteger(audioBitrate)) options.audio_bitrate = audioBitrate;
   return options;
 }
