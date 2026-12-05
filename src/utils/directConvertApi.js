@@ -86,7 +86,7 @@ async function initJob(payload, { signal, textKeys } = {}) {
  * не має нативного прогресу запиту, тож тут саме XHR (для прогресу
  * завантаження, який Panel уже вміє показувати через onProgress).
  */
-function uploadWithProgress(uploadUrl, uploadParameters, file, { signal, onProgress, textKeys } = {}) {
+function uploadWithProgress(uploadUrl, uploadParameters, file, { signal, onProgress, textKeys, uploadFilename } = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       const err = new Error("aborted");
@@ -101,7 +101,10 @@ function uploadWithProgress(uploadUrl, uploadParameters, file, { signal, onProgr
     Object.entries(uploadParameters || {}).forEach(([key, value]) => {
       formData.append(key, value);
     });
-    formData.append("file", file);
+    // round 47: для ffmpeg-команди сервер задає фіксоване ім'я файлу
+    // (input.<ext>) — шлях до нього прописано в аргументах команди.
+    if (uploadFilename) formData.append("file", file, uploadFilename);
+    else formData.append("file", file);
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", uploadUrl);
@@ -303,6 +306,7 @@ export async function convertViaDirectUpload(
       signal,
       onProgress,
       textKeys: keys,
+      uploadFilename: init.uploadFilename,
     });
 
     const downloadUrl = await pollStatus(jobId, { signal, onProgress, textKeys: keys });

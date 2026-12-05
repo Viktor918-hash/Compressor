@@ -98,33 +98,24 @@ export function estimateHeightForTarget(meta, fileSize, targetBytes) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// План стиснення під цільовий розмір (round 46).
+// План стиснення під цільовий розмір (round 47).
 //
-// Раніше режим "Свій розмір" міняв лише роздільність, а якість кодування
-// лишалась дефолтною CloudConvert (crf 23) — а саме crf, а не роздільність,
-// найбільше визначає розмір. Тож навіть ціль "трохи менше за оригінал"
-// давала файл у рази менший — фактично завжди "максимальне" стиснення.
+// Round 46 підбирав crf (якість) — але розмір при тому самому crf залежить
+// від того, наскільки "щедро" закодований оригінал: відео з телефону 45 МБ
+// при crf 26 давало 6,6 МБ замість 20. Тепер сервер запускає ffmpeg із
+// заданим БІТРЕЙТОМ (api/_lib/cloudconvert.js::buildFfmpegTargetArgs), а
+// розмір ≈ бітрейт × тривалість — від оригіналу вже не залежить.
 //
-// Тепер спершу підбираємо crf (якість) при ПОВНІЙ роздільності, і лише
-// якщо навіть найгірша допустима якість не вкладається в ціль — додатково
-// зменшуємо роздільність. crf і audio_bitrate — задокументовані параметри
-// CloudConvert для mp4 (GET /v2/convert/formats?...&include=options).
-//
-// Модель (приблизна — точний розмір без 2-прохідного кодування не
-// гарантується, тому note.targetApprox у UI лишається):
-//  - оригінал з телефону/камери вважаємо рівним за якістю x264 crf
-//    SOURCE_EQUIV_CRF (апаратні кодеки телефонів дають великий бітрейт);
-//  - кожні +6 crf ≈ удвічі менший бітрейт;
-//  - бітрейт ≈ пікселі^0.75 (менша роздільність стискається гірше за
-//    лінійну пропорцію), тож висота = частка^(1/1.5).
-// SAFETY лишає запас, щоб результат радше був трохи меншим за ціль, ніж
-// більшим (типовий сценарій — ліміт месенджера/пошти, перевищувати не можна).
-export const SOURCE_EQUIV_CRF = 18;
-export const MIN_CRF = 18;
-export const MAX_CRF = 30;
-const TARGET_SAFETY = 0.9;
-const CRF_DOUBLING_STEP = 6;
-const PIXEL_BITRATE_EXP = 0.75;
+// TARGET_SAFETY — запас на похибку однопрохідного кодування й контейнер MP4,
+// щоб результат радше був трохи меншим за ціль, ніж більшим (типовий
+// сценарій — ліміт месенджера/пошти, перевищувати не можна).
+const TARGET_SAFETY = 0.92;
+// Мінімум "біт на піксель на кадр", нижче якого картинка розсипається на
+// блоки — тоді краще зменшити роздільність. FPS не знаємо — беремо 30.
+const MIN_BITS_PER_PIXEL = 0.05;
+const ASSUMED_FPS = 30;
+const MIN_TARGET_HEIGHT = 240;
+export const MIN_VIDEO_KBPS = 50;
 
 /** Бітрейт аудіо (кбіт/с) за загальним бюджетом: на малих цілях ріжемо аудіо */
 export function audioKbpsForBudget(totalBps) {
@@ -135,38 +126,27 @@ export function audioKbpsForBudget(totalBps) {
 
 /**
  * @param {{width:number, height:number, duration:number|null}} meta
- * @param {number} fileSize
  * @param {number} targetBytes
- * @returns {{height:number, crf:number, audioBitrate:number} | null}
- *   null — тривалість невідома, план порахувати неможливо (викликач
+ * @returns {{height:number, videoKbps:number, audioKbps:number} | null}
+ *   null — тривалість невідома, бітрейт порахувати неможливо (викликач
  *   повертається до "рекомендованого" режиму).
  */
-export function planForTarget(meta, fileSize, targetBytes) {
-  if (!meta?.duration || meta.duration <= 0 || !meta.height) return null;
+export function planForTarget(meta, targetBytes) {
+  if (!meta?.duration || meta.duration <= 0 || !meta.height || !meta.width) return null;
 
-  const totalTargetBps = (targetBytes * TARGET_SAFETY * 8) / meta.duration;
-  const audioBitrate = audioKbpsForBudget(totalTargetBps);
+  const totalBps = (targetBytes * TARGET_SAFETY * 8) / meta.duration;
+  const audioKbps = audioKbpsForBudget(totalBps);
+  const videoKbps = Math.max(MIN_VIDEO_KBPS, Math.floor(totalBps / 1000 - audioKbps));
 
-  const sourceBps = (fileSize * 8) / meta.duration;
-  const sourceVideoBps = Math.max(sourceBps - AUDIO_BITRATE_RESERVE_BPS, MIN_VIDEO_BITRATE_BPS);
-  const targetVideoBps = Math.max(totalTargetBps - audioBitrate * 1000, MIN_VIDEO_BITRATE_BPS);
-  const ratio = Math.min(1, targetVideoBps / sourceVideoBps);
-
-  const crfNeeded = SOURCE_EQUIV_CRF - CRF_DOUBLING_STEP * Math.log2(ratio);
-  if (crfNeeded <= MAX_CRF) {
-    return {
-      height: meta.height,
-      crf: Math.min(MAX_CRF, Math.max(MIN_CRF, Math.round(crfNeeded))),
-      audioBitrate,
-    };
+  // Скільки пікселів "витягне" цей бітрейт без розсипання на блоки
+  const maxPixels = (videoKbps * 1000) / (MIN_BITS_PER_PIXEL * ASSUMED_FPS);
+  const pixels = meta.width * meta.height;
+  let height = meta.height;
+  if (pixels > maxPixels) {
+    height = Math.max(
+      Math.min(MIN_TARGET_HEIGHT, meta.height),
+      Math.round(meta.height * Math.sqrt(maxPixels / pixels))
+    );
   }
-
-  // Навіть MAX_CRF замало — решту стиснення добираємо роздільністю
-  const ratioAtMaxCrf = 2 ** (-(MAX_CRF - SOURCE_EQUIV_CRF) / CRF_DOUBLING_STEP);
-  const pixelRatio = Math.max(MIN_SCALE, (ratio / ratioAtMaxCrf) ** (1 / PIXEL_BITRATE_EXP));
-  return {
-    height: Math.round(meta.height * Math.sqrt(pixelRatio)),
-    crf: MAX_CRF,
-    audioBitrate,
-  };
+  return { height, videoKbps, audioKbps };
 }

@@ -551,3 +551,70 @@ test("init: quality для convert-mov-to-mp4 ігнорується (лише c
   assert.equal(r.code, 200);
   assert.equal(lastCreateBody.tasks["convert-file"].crf, undefined);
 });
+
+// ── round 47: target → ffmpeg-команда з точним бітрейтом ─────────────────
+
+test("init: compress-video з target → command-таск ffmpeg із бітрейтом, uploadFilename = input.<ext>", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "compress-video",
+    filename: "my video \"; rm -rf.mov",
+    declaredExt: "mov",
+    fileSize: 45 * 1024 * 1024,
+    resolution: { width: 1920, height: 1080 },
+    target: { videoKbps: 4778, audioKbps: 128 },
+  });
+  assert.equal(r.code, 200);
+  assert.equal(r.body.uploadFilename, "input.mov");
+  const task = lastCreateBody.tasks["convert-file"];
+  assert.equal(task.operation, "command");
+  assert.equal(task.engine, "ffmpeg");
+  assert.equal(task.command, "ffmpeg");
+  assert.equal(task.input, "upload-file");
+  assert.equal(task.timeout, 600);
+  assert.equal(task.input_format, undefined);
+  assert.match(task.arguments, /^-i \/input\/upload-file\/input\.mov /);
+  assert.match(task.arguments, / -b:v 4778k /);
+  assert.match(task.arguments, / -maxrate 6211k -bufsize 9556k /);
+  assert.match(task.arguments, / -vf scale=1920:1080 /);
+  assert.match(task.arguments, / -b:a 128k /);
+  assert.match(task.arguments, / \/output\/output\.mp4$/);
+  // ім'я файлу від користувача в команду не потрапляє
+  assert.ok(!task.arguments.includes("rm"));
+  assert.equal(lastCreateBody.tasks["export-file"].input, "convert-file");
+});
+
+test("init: невалідний target → звичайний convert-таск, без uploadFilename", async () => {
+  reset();
+  for (const target of [
+    { videoKbps: 10, audioKbps: 128 },
+    { videoKbps: 4000.5, audioKbps: 128 },
+    { videoKbps: "4000", audioKbps: 128 },
+    { videoKbps: 4000, audioKbps: 320 },
+  ]) {
+    reset();
+    const r = await run(initH, {
+      type: "compress-video",
+      filename: "a.mp4",
+      declaredExt: "mp4",
+      fileSize: 10 * 1024 * 1024,
+      target,
+    });
+    assert.equal(r.code, 200);
+    assert.equal(r.body.uploadFilename, undefined);
+    assert.equal(lastCreateBody.tasks["convert-file"].operation, "convert");
+  }
+});
+
+test("init: target для convert-mov-to-mp4 ігнорується (лише compress-video)", async () => {
+  reset();
+  const r = await run(initH, {
+    type: "convert-mov-to-mp4",
+    filename: "a.mov",
+    declaredExt: "mov",
+    fileSize: 10 * 1024 * 1024,
+    target: { videoKbps: 4000, audioKbps: 128 },
+  });
+  assert.equal(r.code, 200);
+  assert.equal(lastCreateBody.tasks["convert-file"].operation, "convert");
+});

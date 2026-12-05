@@ -62,18 +62,20 @@ export const compressVideo = async (
   const meta = await getVideoMeta(file);
 
   let resolution;
-  let quality;
+  let target;
   let info = null;
   if (meta) {
-    // round 46: "Свій розмір" керує насамперед якістю (crf), а не лише
-    // роздільністю — див. planForTarget у videoSizeTarget.js
-    const plan = mode === "custom" ? planForTarget(meta, file.size, targetBytes) : null;
-    if (plan) quality = { crf: plan.crf, audioBitrate: plan.audioBitrate };
+    // round 47: "Свій розмір" — точний бітрейт (ffmpeg на CloudConvert),
+    // роздільність зменшується лише якщо бітрейту замало — див. planForTarget
+    const plan = mode === "custom" ? planForTarget(meta, targetBytes) : null;
+    if (plan) target = { videoKbps: plan.videoKbps, audioKbps: plan.audioKbps };
     const targetHeight = plan ? plan.height : RECOMMENDED_MAX_HEIGHT;
     const { width, height } = scaleToHeight(meta.width, meta.height, targetHeight);
     // Не шлемо width/height, якщо результат і так рівний оригіналу —
     // нема сенсу просити CloudConvert масштабувати в ту саму роздільність.
-    if (width !== meta.width || height !== meta.height) {
+    // Виняток — ffmpeg-команда (target): там розмір кадру шлемо завжди,
+    // бо libx264 вимагає парних сторін, а scaleToHeight їх і гарантує.
+    if (target || width !== meta.width || height !== meta.height) {
       resolution = { width, height };
     }
     info = {
@@ -91,8 +93,8 @@ export const compressVideo = async (
     onProgress,
     textKeys: TEXT_KEYS,
     extraPayload:
-      resolution || quality
-        ? { ...(resolution && { resolution }), ...(quality && { quality }) }
+      resolution || target
+        ? { ...(resolution && { resolution }), ...(target && { target }) }
         : undefined,
   });
 

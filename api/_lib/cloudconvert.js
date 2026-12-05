@@ -204,7 +204,7 @@ function authHeadersFor(apiKey) {
  * (video_codec, width, height — див. createVideoDirectUploadJob нижче);
  * для word/pdf лишається {} як і раніше.
  */
-export async function createDirectUploadJob({ inputFormat, outputFormat, convertOptions, timeoutSec }) {
+export async function createDirectUploadJob({ inputFormat, outputFormat, convertOptions, timeoutSec, ffmpegArguments }) {
   const apiKey = process.env.CLOUDCONVERT_API_KEY;
   if (!apiKey) {
     throw new ConvertError(
@@ -215,13 +215,24 @@ export async function createDirectUploadJob({ inputFormat, outputFormat, convert
   }
   const authHeaders = authHeadersFor(apiKey);
 
-  const convertTask = {
-    operation: "convert",
-    input: "upload-file",
-    output_format: outputFormat,
-    ...convertOptions,
-  };
-  if (inputFormat) convertTask.input_format = inputFormat;
+  // round 47: ffmpegArguments → замість convert-таска ffmpeg-команда (точний
+  // бітрейт під цільовий розмір). Ім'я таска лишається "convert-file", тож
+  // export-file і getDirectUploadStatus() працюють без змін.
+  const convertTask = ffmpegArguments
+    ? {
+        operation: "command",
+        input: "upload-file",
+        engine: "ffmpeg",
+        command: "ffmpeg",
+        arguments: ffmpegArguments,
+      }
+    : {
+        operation: "convert",
+        input: "upload-file",
+        output_format: outputFormat,
+        ...convertOptions,
+      };
+  if (inputFormat && !ffmpegArguments) convertTask.input_format = inputFormat;
   // round 46: верхня межа часу (а отже й кредитів) на одне завдання.
   // fileSize у /api/convert/init — лише заява клієнта, а файл іде прямо в
   // CloudConvert, тож без цього надто великий файл міг би обробляться годинами
@@ -352,4 +363,43 @@ export function buildVideoConvertOptions({ width, height, crf, audioBitrate } = 
   if (Number.isInteger(crf)) options.crf = crf;
   if (Number.isInteger(audioBitrate)) options.audio_bitrate = audioBitrate;
   return options;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// round 47: стиснення до цільового розміру через ffmpeg-команду CloudConvert
+// (operation "command", engine "ffmpeg" — GET /v2/operations?filter[operation]
+// =command&include=options). На відміну від convert-таска (лише crf, тобто
+// якість, а не розмір), тут можна задати бітрейт: розмір ≈ бітрейт × тривалість.
+//
+// Однопрохідний ABR з VBV (-maxrate/-bufsize) зазвичай влучає в ±5–10 %;
+// запас на це закладено на клієнті (videoSizeTarget.js::planForTarget).
+//
+// Безпека: аргументи складаються ЛИШЕ з чисел, перевірених у
+// api/convert/init.js, і розширення з білого списку — жодного рядка від
+// користувача (ім'я файлу на CloudConvert завжди input.<ext>).
+export const FFMPEG_INPUT_BASENAME = "input";
+
+export function ffmpegInputName(ext) {
+  return `${FFMPEG_INPUT_BASENAME}.${ext}`;
+}
+
+export function buildFfmpegTargetArgs({ ext, videoKbps, audioKbps, width, height }) {
+  if (!/^[a-z0-9]{2,5}$/.test(ext)) throw new Error("bad ext");
+  for (const n of [videoKbps, audioKbps]) {
+    if (!Number.isInteger(n) || n <= 0) throw new Error("bad bitrate");
+  }
+  const args = [
+    "-i", `/input/upload-file/${ffmpegInputName(ext)}`,
+    "-map", "0:v:0", "-map", "0:a:0?",
+    "-c:v", "libx264", "-preset", "medium",
+    "-b:v", `${videoKbps}k`,
+    "-maxrate", `${Math.round(videoKbps * 1.3)}k`,
+    "-bufsize", `${videoKbps * 2}k`,
+    "-pix_fmt", "yuv420p",
+  ];
+  if (Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0) {
+    args.push("-vf", `scale=${width}:${height}`);
+  }
+  args.push("-c:a", "aac", "-b:a", `${audioKbps}k`, "-movflags", "+faststart", "-y", "/output/output.mp4");
+  return args.join(" ");
 }

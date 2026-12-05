@@ -7,8 +7,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  MAX_CRF,
-  MIN_CRF,
+  MIN_VIDEO_KBPS,
   audioKbpsForBudget,
   estimateHeightForTarget,
   planForTarget,
@@ -91,36 +90,41 @@ test("estimateHeightForTarget: однакова ціль і джерело (за
   assert.equal(height, meta.height);
 });
 
-// ── round 46: planForTarget — "Свій розмір" керує якістю (crf) ───────────
+// ── round 47: planForTarget — бітрейт під цільовий розмір ────────────────
 
-const META_1080 = { width: 1920, height: 1080, duration: 60 };
+const META_1080 = { width: 1920, height: 1080, duration: 30 };
+const bytesOf = (plan, duration) => ((plan.videoKbps + plan.audioKbps) * 1000 * duration) / 8;
 
-test("planForTarget: помірна ціль → повна роздільність, якість вища за дефолт CloudConvert (crf < 23)", () => {
-  // 100 МБ → 80 МБ: раніше це все одно давало "максимальне" стиснення
-  const plan = planForTarget(META_1080, 100_000_000, 80_000_000);
+test("planForTarget: (відео + аудіо) × тривалість вкладається в ціль із запасом ~8%", () => {
+  for (const mb of [30, 20, 8, 3]) {
+    const target = mb * 1_000_000;
+    const plan = planForTarget(META_1080, target);
+    const est = bytesOf(plan, META_1080.duration);
+    assert.ok(est <= target, `${mb} МБ: ${est}`);
+    assert.ok(est >= target * 0.88, `${mb} МБ: ${est}`);
+  }
+});
+
+test("planForTarget: 45 МБ → 20 МБ (скарга користувача) — повна роздільність, ~4,8 Мбіт/с", () => {
+  const plan = planForTarget(META_1080, 20_000_000);
   assert.equal(plan.height, 1080);
-  assert.ok(plan.crf < 23, `crf ${plan.crf}`);
-  assert.ok(plan.crf >= MIN_CRF);
-  assert.equal(plan.audioBitrate, 128);
+  assert.ok(plan.videoKbps > 4000 && plan.videoKbps < 5200, String(plan.videoKbps));
+  assert.equal(plan.audioKbps, 128);
 });
 
-test("planForTarget: менша ціль → вищий crf (монотонно)", () => {
-  const a = planForTarget(META_1080, 100_000_000, 80_000_000);
-  const b = planForTarget(META_1080, 100_000_000, 40_000_000);
-  const c = planForTarget(META_1080, 100_000_000, 15_000_000);
-  assert.ok(a.crf < b.crf && b.crf <= c.crf, `${a.crf} ${b.crf} ${c.crf}`);
+test("planForTarget: мала ціль → зменшена роздільність і урізане аудіо", () => {
+  const plan = planForTarget(META_1080, 3_000_000);
+  assert.ok(plan.height < 1080 && plan.height >= 240, String(plan.height));
+  assert.equal(plan.audioKbps, 96);
 });
 
-test("planForTarget: дуже мала ціль → MAX_CRF і зменшена роздільність, аудіо урізане", () => {
-  const plan = planForTarget(META_1080, 200_000_000, 3_000_000);
-  assert.equal(plan.crf, MAX_CRF);
-  assert.ok(plan.height < 1080);
-  assert.ok(plan.height >= Math.round(1080 * Math.sqrt(0.1)) - 1);
-  assert.equal(plan.audioBitrate, 64);
+test("planForTarget: бітрейт не нижче MIN_VIDEO_KBPS", () => {
+  const plan = planForTarget({ width: 1920, height: 1080, duration: 600 }, 1_000_000);
+  assert.equal(plan.videoKbps, MIN_VIDEO_KBPS);
 });
 
 test("planForTarget: невідома тривалість → null (запасний 'рекомендований' режим)", () => {
-  assert.equal(planForTarget({ width: 1920, height: 1080, duration: null }, 1e8, 5e7), null);
+  assert.equal(planForTarget({ width: 1920, height: 1080, duration: null }, 5e7), null);
 });
 
 test("audioKbpsForBudget: пороги", () => {

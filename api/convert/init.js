@@ -3,6 +3,8 @@ import {
   ConvertError,
   createDirectUploadJob,
   buildVideoConvertOptions,
+  buildFfmpegTargetArgs,
+  ffmpegInputName,
 } from "../_lib/cloudconvert.js";
 
 // Тепер, коли сервер не бачить байти файлу (клієнт вантажить напряму в
@@ -32,6 +34,9 @@ const VIDEO_TIMEOUT_SEC = 600;
 const MIN_CRF = 18;
 const MAX_CRF = 35;
 const AUDIO_BITRATES = [64, 96, 128];
+// Межі бітрейту відео (кбіт/с) для target ("Свій розмір", round 47)
+const MIN_VIDEO_KBPS = 50;
+const MAX_VIDEO_KBPS = 100_000;
 
 const TOOLS = {
   "word-to-pdf": {
@@ -128,7 +133,7 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body && typeof req.body === "object" ? req.body : {};
-    const { type, filename, declaredExt, resolution, quality } = body;
+    const { type, filename, declaredExt, resolution, quality, target } = body;
     // Число, а не будь-що: рядок "abc" інакше проходив обидві перевірки нижче
     const fileSize = Number(body.fileSize);
 
@@ -174,6 +179,27 @@ export default async function handler(req, res) {
       if (AUDIO_BITRATES.includes(quality.audioBitrate)) audioBitrate = quality.audioBitrate;
     }
 
+    // target — "Свій розмір" (round 47): точний бітрейт через ffmpeg-команду.
+    // Невалідний target ігнорується — тоді звичайний convert-таск.
+    let ffmpegArguments;
+    if (type === "compress-video" && target && typeof target === "object") {
+      const { videoKbps, audioKbps } = target;
+      if (
+        Number.isInteger(videoKbps) &&
+        videoKbps >= MIN_VIDEO_KBPS &&
+        videoKbps <= MAX_VIDEO_KBPS &&
+        AUDIO_BITRATES.includes(audioKbps)
+      ) {
+        ffmpegArguments = buildFfmpegTargetArgs({
+          ext: declaredExt,
+          videoKbps,
+          audioKbps,
+          width: videoWidth,
+          height: videoHeight,
+        });
+      }
+    }
+
     // Ліміт (fail-closed: якщо облік недоступний — не конвертуємо)
     const usage = await checkAndConsumeUsage(req);
     if (usage.unavailable) {
@@ -195,6 +221,7 @@ export default async function handler(req, res) {
         ? buildVideoConvertOptions({ width: videoWidth, height: videoHeight, crf, audioBitrate })
         : undefined,
       timeoutSec: tool.timeoutSec,
+      ffmpegArguments,
     });
 
     res.status(200).json({
@@ -202,6 +229,8 @@ export default async function handler(req, res) {
       uploadUrl,
       uploadParameters,
       remaining: usage.remaining,
+      // Ім'я, під яким клієнт має завантажити файл (шлях у ffmpeg-команді)
+      ...(ffmpegArguments && { uploadFilename: ffmpegInputName(declaredExt) }),
       // uploadParameters може містити оригінальне ім'я поля для файлу
       // лише неявно (S3-подібна presigned-форма завжди приймає файл під
       // полем "file") — передаємо filename лише для діагностики в логах,
