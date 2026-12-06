@@ -1,4 +1,4 @@
-import ConvertVideoFormat from "./ConvertVideoFormat";
+import ConvertVideoFormat from "./ConvertVideoFormat.jsx";
 
 // /convert-mov-to-mp4 — вузька SEO-сторінка під запит "mov to mp4"
 // (60 500/міс US, LOW конкуренція — claude/compressphoto-growth-prompt.md

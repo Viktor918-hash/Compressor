@@ -32,6 +32,10 @@ export const TOOL_KEYWORDS = {
   convertWebmToMp4: "webm mp4 video відео видео convertir vídeo",
   trimVideo: "trim cut clip video fragment shorten обрізати вирізати фрагмент відео обрезать вырезать видео recortar cortar vídeo",
   videoToMp3: "mp3 audio sound music extract video звук аудіо музика витягти відео звук аудио музыка извлечь видео audio música extraer vídeo",
+  mergePdf: "pdf merge combine join documents об'єднати з'єднати склеїти документи объединить соединить unir combinar juntar",
+  splitPdf: "pdf split extract pages separate розділити витягти сторінки розбити разделить извлечь страницы dividir separar extraer páginas",
+  compressGif: "gif animation compress reduce shrink анімація гіфка стиснути зменшити анимация сжать comprimir reducir animación",
+  videoToGif: "gif video animation clip make convert відео гіфка анімація зробити видео анимация сделать vídeo animación crear",
 };
 
 /**

@@ -69,7 +69,15 @@
     "videoToMp3": "Video to MP3",
     "videoToMp3Desc": "Save the audio from a video as MP3",
     "trimVideo": "Trim Video",
-    "trimVideoDesc": "Cut a clip right in your browser"
+    "trimVideoDesc": "Cut a clip right in your browser",
+    "mergePdf": "Merge PDF",
+    "mergePdfDesc": "Combine several PDFs into one",
+    "splitPdf": "Split PDF",
+    "splitPdfDesc": "Extract pages or split into parts",
+    "compressGif": "Compress GIF",
+    "compressGifDesc": "Make an animation lighter",
+    "videoToGif": "Video to GIF",
+    "videoToGifDesc": "Turn a video clip into a GIF"
   },
   "home": {
     "categories": {
@@ -2105,6 +2113,226 @@
           "a": "Yes, the light, pastel and black and white presets work well for any special or family occasion."
         }
       ]
+    },
+    "mergePdf": {
+      "title": "Merge PDF files online without uploading them",
+      "text1": "A document often comes in pieces: the contract in one file, the appendices in another, a passport scan in a third. Sending five attachments is clumsy, and some portals accept only one file. This tool puts all the pages into a single PDF in the order you choose.",
+      "text2": "Pages are copied without re-encoding. Text stays selectable and searchable, and images keep their quality. The work is done by the pdf-lib library right inside your browser tab.",
+      "benefits": [
+        {
+          "title": "Nothing goes to a server",
+          "text": "Your PDFs are read and assembled on your device. That matters for contracts, certificates and personal papers."
+        },
+        {
+          "title": "Up to 20 files",
+          "text": "Each file can be up to 100 MB. Drag them into order before you press the button."
+        },
+        {
+          "title": "No quality loss",
+          "text": "Pages move over as they are, so fonts, vector graphics and scan resolution are preserved."
+        },
+        {
+          "title": "No limits or sign-up",
+          "text": "Our server does no work for you, which is why there is no daily quota."
+        }
+      ],
+      "sections": [
+        {
+          "title": "How to merge PDFs",
+          "text": "Add two or more files, put them in the right order and press “Merge PDF”. A download button appears within seconds. The result takes its name from the first file, with “merged” added."
+        },
+        {
+          "title": "Limitations",
+          "text": "Password-protected files must be unlocked first. Fillable forms come through, but fields with identical names from different files may clash. Very large sets can run out of browser memory on an old phone."
+        },
+        {
+          "title": "What to do next",
+          "text": "If you only need some of the pages, use “Split PDF”. To add photos to a document, turn them into a PDF first and then merge."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Does merging reduce quality?",
+          "a": "No. Pages are copied without compression, so the result is roughly the sum of the file sizes."
+        },
+        {
+          "q": "Can I change the order of the files?",
+          "a": "Yes. Drag the files in the list before pressing the button. Pages inside each file keep their own order."
+        },
+        {
+          "q": "Can you see my documents?",
+          "a": "No. Only the tool's code is downloaded from our site, and your PDFs are processed in your browser."
+        },
+        {
+          "q": "Does it work on a phone?",
+          "a": "Yes, on iPhone and Android. A computer is more comfortable for big batches of files."
+        }
+      ]
+    },
+    "splitPdf": {
+      "title": "Split a PDF online: the pages you need in seconds",
+      "text1": "From a long PDF you often need just a few pages: one chapter of a report, the signed page of a contract or individual tickets. This tool pulls them into a separate file or breaks the document into parts.",
+      "text2": "There are three modes. Ranges create a separate PDF for each group of pages. Extract gathers the chosen pages into one file. Every page produces as many PDFs as the document has pages.",
+      "benefits": [
+        {
+          "title": "Private",
+          "text": "The file is processed in your browser and never reaches any server."
+        },
+        {
+          "title": "Flexible ranges",
+          "text": "Type “1-3, 5, 8-”, where an open end means up to the last page."
+        },
+        {
+          "title": "ZIP for several parts",
+          "text": "When there are several parts, they download as one archive with clear file names."
+        },
+        {
+          "title": "No re-encoding",
+          "text": "Pages are copied as they are, so text, fonts and scan quality stay the same."
+        }
+      ],
+      "sections": [
+        {
+          "title": "How to write the pages",
+          "text": "Separate single pages and ranges with commas or spaces. “2-4” means pages two to four. “7-” means from page seven to the end, and “-3” means the first three."
+        },
+        {
+          "title": "Which mode to use",
+          "text": "To send one chapter, choose extract. To break a big scan into several documents, enter ranges. To get every page as its own file, pick the third mode."
+        },
+        {
+          "title": "Limitations",
+          "text": "A password-protected PDF must be unlocked first. Links between pages that end up in different files stop working. The document's bookmarks are not carried into the parts."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can I reorder pages?",
+          "a": "Yes, in extract mode. Typing “5, 1, 2” makes a PDF where page five comes first."
+        },
+        {
+          "q": "Why is the result a ZIP?",
+          "a": "When there's more than one part, the browser downloads them as one archive. A single part downloads as a plain PDF."
+        },
+        {
+          "q": "Can I split several PDFs at once?",
+          "a": "Yes. Add the files and each gets its own “Split” button. The pages you entered apply to the file you start."
+        },
+        {
+          "q": "How many pages are supported?",
+          "a": "Your device's memory sets the limit. Documents with a few hundred pages usually take seconds."
+        }
+      ]
+    },
+    "compressGif": {
+      "title": "Compress GIFs online: lighter animations",
+      "text1": "Animated GIFs quickly grow to tens of megabytes. Messengers, forums and email then refuse them, and pages that show them load slowly. This tool cuts the file size while keeping the animation.",
+      "text2": "Each GIF gets a new palette with fewer colours. Stronger levels also lower the width and frame rate. Frames that don't change are stored only as the difference. The processing is done by FFmpeg inside your browser.",
+      "benefits": [
+        {
+          "title": "Three levels",
+          "text": "From light and barely visible to strong, for when every kilobyte counts."
+        },
+        {
+          "title": "Your file stays with you",
+          "text": "The GIF is processed on your device, not on a server."
+        },
+        {
+          "title": "An honest result",
+          "text": "If the file can't be made smaller, you get the original back rather than a heavier copy."
+        },
+        {
+          "title": "Several files",
+          "text": "Up to 10 GIFs at a time, with results downloaded as one ZIP."
+        }
+      ],
+      "sections": [
+        {
+          "title": "How much smaller it gets",
+          "text": "Lowering the width and frame rate has the biggest effect: large GIFs made from video often shrink several times over. Small stickers and icons that are already optimised barely change."
+        },
+        {
+          "title": "Choosing a level",
+          "text": "Start with medium. If the file is still too big for your messenger, switch to strong. Light suits cases where the size and smoothness must stay exactly as they were."
+        },
+        {
+          "title": "If the GIF is still large",
+          "text": "GIF is a poor format for long animations. An MP4 of the same length is usually dozens of times lighter, and most messengers play it just the same."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Why didn't the size change?",
+          "a": "The file was already well optimised, so the new version came out no smaller. We returned the original, and a stronger level may help."
+        },
+        {
+          "q": "Is transparency kept?",
+          "a": "Mostly yes, though the edges of transparent areas may look harsher with a smaller palette."
+        },
+        {
+          "q": "Why is the first run slower?",
+          "a": "The engine that does the work, roughly 30 MB, loads into your browser the first time. Later runs take it from the cache."
+        },
+        {
+          "q": "Can I compress a GIF on my phone?",
+          "a": "Yes, in a modern browser on iPhone or Android. Large files take longer on older phones."
+        }
+      ]
+    },
+    "videoToGif": {
+      "title": "Video to GIF online: a short loop from any clip",
+      "text1": "A GIF plays by itself, silently and without a play button. That makes it handy for chat reactions, how-tos on a website or product previews. Set where the clip starts and how long it runs, and the tool builds the animation.",
+      "text2": "Every clip gets its own 256-colour palette, so gradients look cleaner than in basic converters. The processing is done by FFmpeg in your browser, and the video isn't uploaded anywhere.",
+      "benefits": [
+        {
+          "title": "No watermark",
+          "text": "The result is clean, with no logos or captions added."
+        },
+        {
+          "title": "The exact moment",
+          "text": "Set the start time and a length of 5, 10 or 15 seconds."
+        },
+        {
+          "title": "Sized for the job",
+          "text": "320, 480 or 640 px wide, at 10 or 15 frames per second."
+        },
+        {
+          "title": "Private",
+          "text": "The video is read from your disk in chunks and never leaves your device."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Which settings to choose",
+          "text": "For messengers, 480 px at 10 frames per second is enough. For a website or a how-to with small text, 640 px works better. A 320 px width gives the lightest file for slow connections."
+        },
+        {
+          "title": "Why GIFs are heavy",
+          "text": "The GIF format dates from the late eighties and compresses frames far worse than modern video. Five seconds of GIF can weigh as much as a minute of MP4. So keep the clip short."
+        },
+        {
+          "title": "What to do with the result",
+          "text": "If the GIF turns out too big, run it through “Compress GIF”. To find the exact moment in a long video first, you can cut it with a separate trimming tool."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Which video formats are supported?",
+          "a": "MP4, MOV from an iPhone, WebM, MKV, AVI, M4V and 3GP."
+        },
+        {
+          "q": "Can I make a GIF longer than 15 seconds?",
+          "a": "No, and that's on purpose. A long GIF weighs tens of megabytes and most services won't accept it."
+        },
+        {
+          "q": "Is the sound kept?",
+          "a": "No. The GIF format has no audio, so the animation is always silent."
+        },
+        {
+          "q": "Why is the first conversion slower?",
+          "a": "Your browser downloads the FFmpeg engine once, about 30 MB. Later files start right away."
+        }
+      ]
     }
   },
   "errors": {
@@ -2703,6 +2931,127 @@
         "timeless-bw": "A soft black and white that never dates — for first kisses, hugs and guests' emotions.",
         "blush-moody": "A warmer, deeper mood with pinkish accents — for evening shots and interiors."
       }
+    }
+  },
+  "mergePdf": {
+    "titlePart2": "Merge PDF",
+    "titleGradient": "into one file",
+    "text1": "Combine several PDFs into one document: a contract with its appendices, scanned pages, tickets or reports. You can reorder the files before merging.",
+    "text2": "Everything happens in your browser: files aren't uploaded anywhere, there's no sign-up and no daily limit.",
+    "dropzone": "Drop PDF files here or click to choose",
+    "status": {
+      "file": "Adding file {{current}} of {{total}}"
+    },
+    "warnings": {
+      "tooHeavy": "These files add up to more than 300 MB, which may be too much memory for a low-end phone's browser."
+    },
+    "errors": {
+      "encrypted": "“{{name}}” is password-protected. Remove the protection and try again.",
+      "badPdf": "Couldn't read “{{name}}”: the file is damaged or isn't a PDF."
+    },
+    "panel": {
+      "emptyState": "Add PDF files",
+      "addMore": "Add more PDFs",
+      "selected": "PDFs selected:",
+      "create": "Merge PDF",
+      "download": "Download PDF",
+      "remove": "Remove"
+    }
+  },
+  "splitPdf": {
+    "titlePart2": "Split PDF",
+    "titleGradient": "into pages",
+    "text1": "Pull the pages you need out of a PDF, or split a document into several files by ranges or one page at a time.",
+    "text2": "Processing runs right in your browser: the file never leaves your device and no sign-up is needed.",
+    "dropzone": "Drop a PDF here or click to choose",
+    "options": {
+      "title": "How to split",
+      "mode": "Split mode",
+      "modeRanges": "By ranges",
+      "modeExtract": "Extract pages",
+      "modeEach": "Every page",
+      "pages": "Pages:",
+      "hintRanges": "Each range becomes its own PDF. Example: “1-3, 4-6, 7-” gives three files.",
+      "hintExtract": "The chosen pages are gathered into one PDF in the order you type. Example: “1, 3, 5-7”.",
+      "hintEach": "Every page becomes a separate PDF, all bundled into one ZIP file.",
+      "enterPages": "Enter the pages in the field above."
+    },
+    "status": {
+      "part": "Creating part {{current}} of {{total}}"
+    },
+    "note": {
+      "zip": "ZIP file: {{count}} PDFs"
+    },
+    "errors": {
+      "badRanges": "Couldn't read the page list. Write it like this: 1-3, 5, 8-",
+      "outOfBounds": "There's no page {{page}}: the file only has {{total}}.",
+      "encrypted": "“{{name}}” is password-protected. Remove the protection and try again.",
+      "badPdf": "Couldn't read “{{name}}”: the file is damaged or isn't a PDF."
+    },
+    "panel": {
+      "emptyState": "Add a PDF",
+      "addMore": "Add more PDFs",
+      "selected": "PDFs selected:",
+      "splitFile": "Split",
+      "splitFileAria": "Split {{name}}",
+      "download": "Download",
+      "downloadAll": "Download all (ZIP)",
+      "remove": "Remove"
+    }
+  },
+  "compressGif": {
+    "titlePart2": "Compress GIF",
+    "titleGradient": "online",
+    "text1": "Make an animated GIF lighter for a chat, a forum or a website: fewer colours and, if needed, a smaller width and frame rate.",
+    "text2": "Compression runs in your browser, so the file isn't uploaded anywhere. No sign-up, no limits.",
+    "dropzone": "Drop a GIF here or click to choose",
+    "compressing": "Compressing GIF {{percent}}%",
+    "levelLabel": "Compression level",
+    "levels": {
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong"
+    },
+    "levelHint": {
+      "light": "128 colours, same size and smoothness. Good for GIFs that are already small.",
+      "medium": "64 colours and up to 480 px wide: a clear saving, fine for chats and websites.",
+      "strong": "32 colours, up to 320 px wide and 10 fps: the smallest file, simpler look."
+    },
+    "keptOriginal": "This file is already optimised and couldn't be made smaller, so you get the original. Try a stronger level.",
+    "panel": {
+      "emptyState": "Add a GIF",
+      "addMore": "Add more GIFs",
+      "selected": "GIFs selected:",
+      "downloadOne": "Download GIF",
+      "downloadMany": "Download GIFs (ZIP)",
+      "remove": "Remove"
+    }
+  },
+  "videoToGif": {
+    "titlePart2": "Video to GIF",
+    "titleGradient": "online",
+    "text1": "Turn part of an MP4, MOV or WebM into an animated GIF: a reaction for a chat, a short how-to or a moment from a game.",
+    "text2": "Conversion runs in your browser: the video isn't uploaded anywhere, with no sign-up and no watermark.",
+    "dropzone": "Drop a video here or click to make a GIF",
+    "converting": "Making GIF {{percent}}%",
+    "startLabel": "Clip start (min:sec or seconds)",
+    "durationLabel": "Length",
+    "widthLabel": "Width",
+    "fpsLabel": "Smoothness",
+    "seconds": "{{value}} s",
+    "fps": "{{value}} fps",
+    "hint": "A GIF weighs far more than a video of the same length. For chats, 5 seconds at 480 px is usually enough.",
+    "errors": {
+      "badStart": "Couldn't read the start time. Write it like this: 12 or 1:05",
+      "empty": "The video has no frames at that point. Check the start time."
+    },
+    "panel": {
+      "emptyState": "Add a video",
+      "addMore": "Add more videos",
+      "selected": "Videos selected:",
+      "downloadOne": "Download GIF",
+      "downloadMany": "Download GIFs (ZIP)",
+      "remove": "Remove"
     }
   }
 }

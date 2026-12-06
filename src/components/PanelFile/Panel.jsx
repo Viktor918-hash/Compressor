@@ -358,8 +358,10 @@ const Panel = ({
             )
           );
           cur.onLimitReached?.(error);
+          trackGaEvent("limit_reached", {});
         } else {
           console.error("processFile failed:", error);
+          trackGaEvent("process_error", {});
           // Показуємо повідомлення лише від помилок, які самі є
           // "для користувача" (локалізовані); технічні тексти бібліотек
           // ("Failed to fetch", "Canvas toBlob failed") — не показуємо.
@@ -1031,8 +1033,13 @@ const Panel = ({
       });
     } catch (error) {
       if (isStale()) return;
-      if (error?.code === "LIMIT_REACHED") cur.onLimitReached?.(error);
-      else console.error("processAll failed:", error);
+      if (error?.code === "LIMIT_REACHED") {
+        cur.onLimitReached?.(error);
+        trackGaEvent("limit_reached", {});
+      } else {
+        console.error("processAll failed:", error);
+        trackGaEvent("process_error", {});
+      }
       setMerge({
         ...IDLE_MERGE,
         status: "error",

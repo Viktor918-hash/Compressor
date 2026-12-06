@@ -11,7 +11,7 @@ export const TOOL_CATEGORIES = [
     titleKey: "home.categories.compress.title",
     subtitleKey: "home.categories.compress.subtitle",
     colorVar: "primary",
-    slugs: ["home", "compressToSize"],
+    slugs: ["home", "compressToSize", "compressGif"],
   },
   {
     id: "convert",
@@ -45,6 +45,7 @@ export const TOOL_CATEGORIES = [
       "compressVideo",
       "trimVideo",
       "videoToMp3",
+      "videoToGif",
       "convertMovToMp4",
       "convertMkvToMp4",
       "convertWebmToMp4",
@@ -55,7 +56,7 @@ export const TOOL_CATEGORIES = [
     titleKey: "home.categories.docs.title",
     subtitleKey: "home.categories.docs.subtitle",
     colorVar: "warning",
-    slugs: ["wordToPdf", "pdfToWord", "imageToText", "presets"],
+    slugs: ["wordToPdf", "pdfToWord", "mergePdf", "splitPdf", "imageToText", "presets"],
   },
 ];
 

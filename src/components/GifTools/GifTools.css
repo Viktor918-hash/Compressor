@@ -1,0 +1,24 @@
+/* round 48: GIF-інструменти — кілька груп чипів в одній картці */
+.gif-tool-group + .gif-tool-group {
+  margin-top: var(--space-4);
+}
+
+.gif-tool-input {
+  width: 120px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--fs-base);
+}
+
+.gif-tool-input:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.gif-tool-input[aria-invalid="true"] {
+  border-color: var(--color-danger-600, #dc2626);
+}

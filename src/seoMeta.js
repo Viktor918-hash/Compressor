@@ -590,6 +590,75 @@ export const PAGE_META = {
         "Corte un fragmento de MP4, MOV, WebM o MKV en su navegador: vista previa, tiempos exactos y modo sin recodificar. No se sube nada y no hay límites.",
     },
   },
+  // Раунд 48: PDF і GIF у браузері (uk/en/es)
+  mergePdf: {
+    uk: {
+      title: "Об'єднати PDF онлайн — кілька файлів в один безкоштовно",
+      description:
+        "Зберіть кілька PDF в один документ прямо в браузері: порядок перетягуванням, до 20 файлів, без втрати якості. Файли не йдуть на сервер, без лімітів.",
+    },
+    en: {
+      title: "Merge PDF Online — Combine PDF Files Into One for Free",
+      description:
+        "Combine several PDFs into one right in your browser: drag to reorder, up to 20 files, no quality loss. Nothing is uploaded, no sign-up, no daily limits.",
+    },
+    es: {
+      title: "Unir PDF online: combinar varios archivos en uno gratis",
+      description:
+        "Combine varios PDF en uno desde su navegador: ordene arrastrando, hasta 20 archivos y sin perder calidad. No se sube nada, sin registro ni límites.",
+    },
+  },
+  splitPdf: {
+    uk: {
+      title: "Розділити PDF онлайн — витягти сторінки безкоштовно",
+      description:
+        "Витягніть потрібні сторінки з PDF або розбийте його на частини за діапазонами чи по одній сторінці. Усе в браузері: файл не йде на сервер, без лімітів.",
+    },
+    en: {
+      title: "Split PDF Online — Extract Pages From a PDF for Free",
+      description:
+        "Pull pages out of a PDF or split it by ranges or into single pages, right in your browser. The file never leaves your device. No sign-up, no limits.",
+    },
+    es: {
+      title: "Dividir PDF online: extraer páginas de un PDF gratis",
+      description:
+        "Extraiga páginas de un PDF o divídalo por rangos o en páginas sueltas desde su navegador. El archivo no sale de su dispositivo. Sin registro ni límites.",
+    },
+  },
+  compressGif: {
+    uk: {
+      title: "Стиснути GIF онлайн — зменшити вагу анімації безкоштовно",
+      description:
+        "Зменште розмір анімованого GIF для чату чи сайту: три рівні стиснення, менше кольорів, ширина й кадри. Обробка в браузері, без завантаження на сервер.",
+    },
+    en: {
+      title: "Compress GIF Online — Reduce Animated GIF Size for Free",
+      description:
+        "Make an animated GIF smaller for chats or websites: three levels with fewer colours, width and frames. Processed in your browser, nothing is uploaded.",
+    },
+    es: {
+      title: "Comprimir GIF online: reducir el peso de un GIF gratis",
+      description:
+        "Reduzca el tamaño de un GIF animado para chats o webs: tres niveles con menos colores, anchura y fotogramas. Se procesa en su navegador, sin subir nada.",
+    },
+  },
+  videoToGif: {
+    uk: {
+      title: "Відео в GIF онлайн — зробити GIF з відео безкоштовно",
+      description:
+        "Перетворіть фрагмент MP4, MOV чи WebM на анімований GIF: початок, тривалість до 15 с, ширина й плавність. Без водяних знаків, відео не йде на сервер.",
+    },
+    en: {
+      title: "Video to GIF Online — Make a GIF From a Video for Free",
+      description:
+        "Turn part of an MP4, MOV or WebM into an animated GIF: pick the start, up to 15 seconds, width and smoothness. No watermark, and the video stays on your device.",
+    },
+    es: {
+      title: "Vídeo a GIF online: crear un GIF a partir de un vídeo",
+      description:
+        "Convierta un fragmento de MP4, MOV o WebM en GIF animado: elija inicio, hasta 15 s, anchura y fluidez. Sin marca de agua y sin subir el vídeo a ningún sitio.",
+    },
+  },
   // Раунд 36: блог (uk/en) — title/description живуть поруч із текстами статей
   ...BLOG_META,
   ...PRESET_PAGE_META,

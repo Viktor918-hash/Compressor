@@ -24,6 +24,8 @@ import {
   FiCircle,
   FiVideo,
   FiSearch,
+  FiCopy,
+  FiFilm,
 } from "react-icons/fi";
 import { FaCompress } from "react-icons/fa";
 import { TbResize, TbEraser } from "react-icons/tb";
@@ -36,7 +38,7 @@ import LocalizedLink from "../LocalizedLink/LocalizedLink";
 import { useAuth } from "../../context/AuthContext";
 import AuthModal from "../AuthModal/AuthModal";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
-import ToolSearch from "../ToolSearch/ToolSearch";
+import ToolSearch from "../ToolSearch/ToolSearch.jsx"; // .jsx явно: поруч toolSearch.js, а macOS не розрізняє регістр
 import {
   PRESET_PAGES,
   PRESET_PAGE_GROUPS,
@@ -270,6 +272,8 @@ const Header = () => {
         },
         { to: "/trim-video", icon: FiScissors, label: t("header.trimVideo") },
         { to: "/video-to-mp3", icon: FiMusic, label: t("header.videoToMp3") },
+        { to: "/video-to-gif", icon: FiFilm, label: t("header.videoToGif") },
+        { to: "/compress-gif", icon: FiFilm, label: t("header.compressGif") },
       ],
     },
     {
@@ -320,6 +324,8 @@ const Header = () => {
           icon: FiFileText,
           label: t("header.pdfToWord"),
         },
+        { to: "/merge-pdf", icon: FiCopy, label: t("header.mergePdf") },
+        { to: "/split-pdf", icon: FiScissors, label: t("header.splitPdf") },
         { to: "/photo-to-pdf", icon: FiCamera, label: t("header.photoToPdf") },
         { to: "/image-to-text", icon: FiType, label: t("header.imageToText") },
       ],
@@ -610,6 +616,34 @@ const Header = () => {
                     </div>
                   </LocalizedLink>
                   <LocalizedLink hideIfMissing
+                    to="/merge-pdf"
+                    className="dropdown-panel__item"
+                  >
+                    <FiCopy size={20} className="dropdown-panel__icon" />
+                    <div>
+                      <span className="dropdown-panel__title">
+                        {t("header.mergePdf")}
+                      </span>
+                      <span className="dropdown-panel__desc">
+                        {t("header.mergePdfDesc")}
+                      </span>
+                    </div>
+                  </LocalizedLink>
+                  <LocalizedLink hideIfMissing
+                    to="/split-pdf"
+                    className="dropdown-panel__item"
+                  >
+                    <FiScissors size={20} className="dropdown-panel__icon" />
+                    <div>
+                      <span className="dropdown-panel__title">
+                        {t("header.splitPdf")}
+                      </span>
+                      <span className="dropdown-panel__desc">
+                        {t("header.splitPdfDesc")}
+                      </span>
+                    </div>
+                  </LocalizedLink>
+                  <LocalizedLink hideIfMissing
                     to="/photo-to-pdf"
                     className="dropdown-panel__item"
                   >
@@ -724,6 +758,34 @@ const Header = () => {
                       </span>
                       <span className="dropdown-panel__desc">
                         {t("header.videoToMp3Desc")}
+                      </span>
+                    </div>
+                  </LocalizedLink>
+                  <LocalizedLink hideIfMissing
+                    to="/video-to-gif"
+                    className="dropdown-panel__item"
+                  >
+                    <FiFilm size={20} className="dropdown-panel__icon" />
+                    <div>
+                      <span className="dropdown-panel__title">
+                        {t("header.videoToGif")}
+                      </span>
+                      <span className="dropdown-panel__desc">
+                        {t("header.videoToGifDesc")}
+                      </span>
+                    </div>
+                  </LocalizedLink>
+                  <LocalizedLink hideIfMissing
+                    to="/compress-gif"
+                    className="dropdown-panel__item"
+                  >
+                    <FiFilm size={20} className="dropdown-panel__icon" />
+                    <div>
+                      <span className="dropdown-panel__title">
+                        {t("header.compressGif")}
+                      </span>
+                      <span className="dropdown-panel__desc">
+                        {t("header.compressGifDesc")}
                       </span>
                     </div>
                   </LocalizedLink>

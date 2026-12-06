@@ -12,6 +12,7 @@ import TryAlsoInline from "../SeoContent/TryAlsoInline";
 import { ROUTES } from "../../routes";
 import { usePageLang } from "../../hooks/usePageLang";
 import { PAGE_META } from "../../seoMeta";
+import { sendToolUsage } from "../analytics.js";
 
 const SITE_URL = "https://compressphoto.org";
 
@@ -100,7 +101,7 @@ const Resize = () => {
   }, [t]);
 
   const onDrop = useCallback(
-    (accepted) => {
+    (accepted) => { sendToolUsage("start");
       if (accepted[0]) loadFile(accepted[0]);
     },
     [loadFile]
@@ -313,6 +314,7 @@ const Resize = () => {
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
+      sendToolUsage("done"); // round 48: анонімна статистика інструментів
       a.remove();
       // не відкликаємо URL одразу: частина браузерів ще не почала завантаження
       setTimeout(() => URL.revokeObjectURL(url), 60_000);

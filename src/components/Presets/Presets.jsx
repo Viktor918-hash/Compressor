@@ -26,6 +26,7 @@ import {
   presetsForPage,
 } from "../../presets/presetPages";
 import { HOME_PATHS } from "../../utils/routeLangs";
+import { sendToolUsage } from "../analytics.js";
 
 const SITE_URL = "https://compressphoto.org";
 
@@ -168,7 +169,7 @@ const Presets = ({ pageSlug = null }) => {
     });
   }
 
-  const onDrop = useCallback((acceptedFiles) => {
+  const onDrop = useCallback((acceptedFiles) => { sendToolUsage("start");
     const file = acceptedFiles[0];
     if (!file) return;
     setErrorMessage("");
@@ -309,6 +310,7 @@ const Presets = ({ pageSlug = null }) => {
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
+      sendToolUsage("done"); // round 48: анонімна статистика інструментів
       a.remove();
       // не відкликаємо URL одразу: частина браузерів ще не почала завантаження
       setTimeout(() => URL.revokeObjectURL(url), 60_000);

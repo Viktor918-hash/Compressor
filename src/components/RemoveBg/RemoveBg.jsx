@@ -19,6 +19,7 @@ import TryAlsoInline from "../SeoContent/TryAlsoInline";
 import { ROUTES } from "../../routes";
 import { usePageLang } from "../../hooks/usePageLang";
 import { PAGE_META } from "../../seoMeta";
+import { sendToolUsage } from "../analytics.js";
 
 const SITE_URL = "https://compressphoto.org";
 
@@ -307,7 +308,7 @@ const RemoveBg = () => {
   );
 
   const onDrop = useCallback(
-    (accepted) => {
+    (accepted) => { sendToolUsage("start");
       if (accepted[0]) processFile(accepted[0]);
     },
     [processFile]
@@ -415,6 +416,7 @@ const RemoveBg = () => {
       a.href = url;
       a.download = `${baseName}-no-bg.png`;
       a.click();
+      sendToolUsage("done"); // round 48: анонімна статистика інструментів
       URL.revokeObjectURL(url);
       setDownloaded(true);
     }, "image/png");

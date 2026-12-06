@@ -182,6 +182,11 @@ export const ROUTE_PATHS = [
     ru: "/ru/trim-video",
     es: "/es/recortar-video",
   },
+  // Раунд 48: PDF і GIF у браузері (uk + en + es; ru — пізніше)
+  { slug: "mergePdf", uk: "/merge-pdf", en: "/en/merge-pdf", es: "/es/unir-pdf" },
+  { slug: "splitPdf", uk: "/split-pdf", en: "/en/split-pdf", es: "/es/dividir-pdf" },
+  { slug: "compressGif", uk: "/compress-gif", en: "/en/compress-gif", es: "/es/comprimir-gif" },
+  { slug: "videoToGif", uk: "/video-to-gif", en: "/en/video-to-gif", es: "/es/video-a-gif" },
   // Довір-сторінки (uk+en спершу, як і для інструментів; ru/es — пізніше).
   // Не інструменти: без header.*/TOOLS-запису, посилання лише у футері.
   { slug: "privacy", uk: "/privacy", en: "/en/privacy" },

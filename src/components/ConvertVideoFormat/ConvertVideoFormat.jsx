@@ -1,6 +1,6 @@
 import "../Convertal/Conver.css";
 import Panel from "../PanelFile/Panel";
-import { createVideoFormatConverter, getMp4OutputName } from "./convertVideoFormat";
+import { createVideoFormatConverter, getMp4OutputName } from "./convertVideoFormat.js";
 import { useTranslation } from "react-i18next";
 import SeoHead from "../Seo/SeoHead";
 import SeoContent from "../SeoContent/SeoContent";

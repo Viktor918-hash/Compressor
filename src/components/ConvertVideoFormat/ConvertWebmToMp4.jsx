@@ -1,4 +1,4 @@
-import ConvertVideoFormat from "./ConvertVideoFormat";
+import ConvertVideoFormat from "./ConvertVideoFormat.jsx";
 
 // /convert-webm-to-mp4 — вузька SEO-сторінка під запит "webm to mp4"
 // (LOW конкуренція — claude/compressphoto-growth-prompt.md §3.3-А).

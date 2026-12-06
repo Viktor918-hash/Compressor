@@ -2,7 +2,7 @@ import "../Convertal/Conver.css";
 import { usePersistentState } from "../../hooks/usePersistentState";
 import Panel from "../PanelFile/Panel";
 import PdfOptions from "./PdfOptions";
-import { mergeImagesToPdf, totalBytes, PAGE_SIZES, MARGINS_MM } from "./photoToPdf";
+import { mergeImagesToPdf, totalBytes, PAGE_SIZES, MARGINS_MM } from "./photoToPdf.js";
 import { useTranslation } from "react-i18next";
 import SeoHead from "../Seo/SeoHead";
 import SeoContent from "../SeoContent/SeoContent";

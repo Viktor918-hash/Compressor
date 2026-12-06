@@ -7,7 +7,7 @@ import {
   fitInfoOf,
   getFitOutputName,
   toBytes,
-} from "./compressToSize";
+} from "./compressToSize.js";
 import { useTranslation } from "react-i18next";
 import SeoHead from "../Seo/SeoHead";
 import SeoContent from "../SeoContent/SeoContent";

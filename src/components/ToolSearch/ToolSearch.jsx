@@ -18,7 +18,7 @@ import { usePageLang } from "../../hooks/usePageLang";
 import { hasLang, langUrl } from "../../utils/routeLangs";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { trackEvent } from "../analytics";
-import { TOOL_KEYWORDS, rankTools } from "./toolSearch";
+import { TOOL_KEYWORDS, rankTools } from "./toolSearch.js";
 import "./ToolSearch.css";
 
 const CATEGORY_ICONS = {

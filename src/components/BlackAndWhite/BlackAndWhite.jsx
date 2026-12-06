@@ -24,7 +24,8 @@ import { ROUTES } from "../../routes";
 import { usePageLang } from "../../hooks/usePageLang";
 import { PAGE_META } from "../../seoMeta";
 import { decodeImage, codedError } from "../../utils/decodeImage";
-import { DEFAULT_INTENSITY, clampIntensity, applyGrayscaleToPixels } from "./blackAndWhite";
+import { DEFAULT_INTENSITY, clampIntensity, applyGrayscaleToPixels } from "./blackAndWhite.js";
+import { sendToolUsage } from "../analytics.js";
 
 const SITE_URL = "https://compressphoto.org";
 const MAX_FILE_SIZE = 30 * 1024 * 1024;
@@ -128,7 +129,7 @@ const BlackAndWhite = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, drawPreview]);
 
-  const onDrop = useCallback((accepted) => { if (accepted[0]) loadFile(accepted[0]); }, [loadFile]);
+  const onDrop = useCallback((accepted) => { sendToolUsage("start"); if (accepted[0]) loadFile(accepted[0]); }, [loadFile]);
 
   const onDropRejected = useCallback(
     (rejections) => {
@@ -195,6 +196,7 @@ const BlackAndWhite = () => {
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
+      sendToolUsage("done"); // round 48: анонімна статистика інструментів
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
 

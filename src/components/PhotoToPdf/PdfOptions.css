@@ -59,3 +59,23 @@
     line-height: 1.4;
     color: #6B7280;
 }
+
+/* round 48: поле діапазонів сторінок (Split PDF) */
+.pdf-options__input {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid #cbd2dc;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.pdf-options__input:focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 1px;
+}
+
+.pdf-options__input[aria-invalid="true"] {
+    border-color: #dc2626;
+}

@@ -1,4 +1,4 @@
-import ConvertVideoFormat from "./ConvertVideoFormat";
+import ConvertVideoFormat from "./ConvertVideoFormat.jsx";
 
 // /convert-mkv-to-mp4 — вузька SEO-сторінка під запит "mkv to mp4"
 // (27 100/міс US, LOW конкуренція — claude/compressphoto-growth-prompt.md

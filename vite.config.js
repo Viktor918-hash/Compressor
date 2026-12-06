@@ -69,7 +69,8 @@ export default defineConfig(async () => {
     optimizeDeps: { exclude: ["@ffmpeg/ffmpeg"] },
     plugins: [
       react(),
-      prerender({
+      // SKIP_PRERENDER=1 — швидка збірка без Puppeteer (перевірка бандла)
+      !process.env.SKIP_PRERENDER && prerender({
         routes: PRERENDER_ROUTES,
         renderer: "@prerenderer/renderer-puppeteer",
         rendererOptions: {
@@ -79,7 +80,7 @@ export default defineConfig(async () => {
           // тільки після цього знімається "фотографія" HTML.
           renderAfterDocumentEvent: "prerender-ready",
           // Обмежуємо паралельність, щоб не з'їсти всю памʼять на CI/Vercel
-          // при білді (18 маршрутів — невелика кількість, 2 цілком достатньо).
+          // при білді (~190 маршрутів; 2 паралельно — компроміс між часом і памʼяттю).
           maxConcurrentRoutes: 2,
           launchOptions,
         },

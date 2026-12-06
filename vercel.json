@@ -1,4 +1,5 @@
 {
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/convert",
@@ -80,6 +81,9 @@
     },
     "api/share/cleanup.js": {
       "maxDuration": 60
+    },
+    "api/track.js": {
+      "maxDuration": 10
     }
   },
   "headers": [

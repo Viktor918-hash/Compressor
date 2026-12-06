@@ -104,6 +104,11 @@ export const TOOLS = [
     nameKey: "header.videoToMp3",
     descKey: "header.videoToMp3Desc",
   },
+  // round 48: PDF і GIF у браузері (uk/en/es)
+  { slug: "mergePdf", nameKey: "header.mergePdf", descKey: "header.mergePdfDesc" },
+  { slug: "splitPdf", nameKey: "header.splitPdf", descKey: "header.splitPdfDesc" },
+  { slug: "compressGif", nameKey: "header.compressGif", descKey: "header.compressGifDesc" },
+  { slug: "videoToGif", nameKey: "header.videoToGif", descKey: "header.videoToGifDesc" },
 ];
 
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
@@ -111,7 +116,7 @@ export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 // Які інструменти доречно радити на сторінці кожного інструмента
 // (за змістом: фото → фото, документи → документи).
 export const RELATED = {
-  home: ["convert", "webp", "resize", "removeBg", "compressToSize", "removeExif", "photoToPdf", "cropImage", "rotateImage", "addWatermark", "blackAndWhite", "circleCrop", "compressVideo", "convertMovToMp4", "convertMkvToMp4", "convertWebmToMp4", "trimVideo", "videoToMp3"],
+  home: ["convert", "webp", "resize", "removeBg", "compressToSize", "removeExif", "photoToPdf", "cropImage", "rotateImage", "addWatermark", "blackAndWhite", "circleCrop", "compressVideo", "convertMovToMp4", "convertMkvToMp4", "convertWebmToMp4", "trimVideo", "videoToMp3", "compressGif", "mergePdf"],
   convert: ["webp", "home", "resize", "presets", "convertToPng"],
   webp: ["convert", "home", "resize", "presets", "convertToPng"],
   resize: ["home", "convert", "webp", "presets", "compressToSize", "cropImage", "rotateImage"],
@@ -123,7 +128,7 @@ export const RELATED = {
   compressToSize: ["home", "resize", "convert", "webp", "removeExif", "photoToPdf"],
   convertToPng: ["convert", "webp", "removeBg", "home", "removeExif", "photoToPdf"],
   removeExif: ["compressToSize", "resize", "convert", "home"],
-  photoToPdf: ["compressToSize", "convertToPng", "removeExif", "wordToPdf", "home"],
+  photoToPdf: ["mergePdf", "compressToSize", "convertToPng", "removeExif", "wordToPdf", "home"],
   cropImage: ["resize", "rotateImage", "compressToSize", "convertToPng", "removeExif", "home"],
   rotateImage: ["cropImage", "addWatermark", "resize", "compressToSize", "convertToPng", "home"],
   addWatermark: ["rotateImage", "cropImage", "resize", "compressToSize", "home"],
@@ -134,8 +139,12 @@ export const RELATED = {
   convertMkvToMp4: ["convertMovToMp4", "compressVideo", "trimVideo", "convertWebmToMp4", "videoToMp3"],
   convertWebmToMp4: ["convertMovToMp4", "compressVideo", "trimVideo", "convertMkvToMp4", "videoToMp3"],
   // round 36: перший пункт — те, що найчастіше роблять далі з результатом
-  trimVideo: ["compressVideo", "videoToMp3", "convertMovToMp4", "convertWebmToMp4"],
+  trimVideo: ["compressVideo", "videoToMp3", "videoToGif", "convertMovToMp4", "convertWebmToMp4"],
   videoToMp3: ["trimVideo", "compressVideo", "convertMovToMp4", "convertMkvToMp4"],
+  mergePdf: ["splitPdf", "photoToPdf", "wordToPdf", "pdfToWord"],
+  splitPdf: ["mergePdf", "pdfToWord", "photoToPdf", "wordToPdf"],
+  compressGif: ["videoToGif", "home", "compressVideo", "trimVideo"],
+  videoToGif: ["compressGif", "trimVideo", "compressVideo", "videoToMp3"],
 };
 
 // Тільки для e2e-збірки (VITE_E2E_STUB=1): заглушка з підмножиною мов, щоб

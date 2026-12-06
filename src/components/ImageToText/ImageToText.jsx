@@ -9,7 +9,7 @@ import {
   defaultOcrLangs,
   normalizeOcrLangs,
   terminateOcrWorker,
-} from "./imageToText";
+} from "./imageToText.js";
 import OcrLanguagePicker from "./OcrLanguagePicker";
 import { useTranslation } from "react-i18next";
 import SeoHead from "../Seo/SeoHead";

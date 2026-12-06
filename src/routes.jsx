@@ -1,31 +1,42 @@
 import { lazy, Suspense } from "react";
-import Hero from "./components/Hero/Hero.jsx";
-import Convert from "./components/Convertal/Convert.jsx";
-import ConvertWebp from "./components/ConvertWebP/Convertwebp.jsx";
-import Resize from "./components/Resize/Resize.jsx";
-import Presets from "./components/Presets/Presets.jsx";
-import WordToPdf from "./components/WordToPdf/WordToPdf.jsx";
-import PdfToWord from "./components/PdfToWord/PdfToWord.jsx";
-import RemoveBg from "./components/RemoveBg/RemoveBg.jsx";
-import ImageToText from "./components/ImageToText/ImageToText.jsx";
-import CompressToSize from "./components/CompressToSize/CompressToSize.jsx";
-import ConvertPng from "./components/ConvertPng/ConvertPng.jsx";
-import RemoveExif from "./components/RemoveExif/RemoveExif.jsx";
-import PhotoToPdf from "./components/PhotoToPdf/PhotoToPdf.jsx";
-import CropImage from "./components/CropImage/CropImage.jsx";
-import RotateImage from "./components/RotateImage/RotateImage.jsx";
-import Watermark from "./components/Watermark/Watermark.jsx";
-import BlackAndWhite from "./components/BlackAndWhite/BlackAndWhite.jsx";
-import CircleCrop from "./components/CircleCrop/CircleCrop.jsx";
-import CompressVideo from "./components/CompressVideo/CompressVideo.jsx";
-import ConvertMovToMp4 from "./components/ConvertVideoFormat/ConvertMovToMp4.jsx";
-import ConvertMkvToMp4 from "./components/ConvertVideoFormat/ConvertMkvToMp4.jsx";
-import ConvertWebmToMp4 from "./components/ConvertVideoFormat/ConvertWebmToMp4.jsx";
-import { Privacy, Terms, Contact, About } from "./components/Legal/LegalPages.jsx";
-import VideoToMp3 from "./components/VideoTools/VideoToMp3.jsx";
-import TrimVideo from "./components/VideoTools/TrimVideo.jsx";
-import BlogIndex from "./components/Blog/BlogIndex.jsx";
-import BlogPost from "./components/Blog/BlogPost.jsx";
+import { lazyPage } from "./utils/lazyPage.js";
+
+// round 48: кожна сторінка — окремий чанк (див. utils/lazyPage.js)
+const Hero = lazyPage(() => import("./components/Hero/Hero.jsx"));
+const Convert = lazyPage(() => import("./components/Convertal/Convert.jsx"));
+const ConvertWebp = lazyPage(() => import("./components/ConvertWebP/Convertwebp.jsx"));
+const Resize = lazyPage(() => import("./components/Resize/Resize.jsx"));
+const Presets = lazyPage(() => import("./components/Presets/Presets.jsx"));
+const WordToPdf = lazyPage(() => import("./components/WordToPdf/WordToPdf.jsx"));
+const PdfToWord = lazyPage(() => import("./components/PdfToWord/PdfToWord.jsx"));
+const RemoveBg = lazyPage(() => import("./components/RemoveBg/RemoveBg.jsx"));
+const ImageToText = lazyPage(() => import("./components/ImageToText/ImageToText.jsx"));
+const CompressToSize = lazyPage(() => import("./components/CompressToSize/CompressToSize.jsx"));
+const ConvertPng = lazyPage(() => import("./components/ConvertPng/ConvertPng.jsx"));
+const RemoveExif = lazyPage(() => import("./components/RemoveExif/RemoveExif.jsx"));
+const PhotoToPdf = lazyPage(() => import("./components/PhotoToPdf/PhotoToPdf.jsx"));
+const CropImage = lazyPage(() => import("./components/CropImage/CropImage.jsx"));
+const RotateImage = lazyPage(() => import("./components/RotateImage/RotateImage.jsx"));
+const Watermark = lazyPage(() => import("./components/Watermark/Watermark.jsx"));
+const BlackAndWhite = lazyPage(() => import("./components/BlackAndWhite/BlackAndWhite.jsx"));
+const CircleCrop = lazyPage(() => import("./components/CircleCrop/CircleCrop.jsx"));
+const CompressVideo = lazyPage(() => import("./components/CompressVideo/CompressVideo.jsx"));
+const ConvertMovToMp4 = lazyPage(() => import("./components/ConvertVideoFormat/ConvertMovToMp4.jsx"));
+const ConvertMkvToMp4 = lazyPage(() => import("./components/ConvertVideoFormat/ConvertMkvToMp4.jsx"));
+const ConvertWebmToMp4 = lazyPage(() => import("./components/ConvertVideoFormat/ConvertWebmToMp4.jsx"));
+const legal = () => import("./components/Legal/LegalPages.jsx");
+const Privacy = lazyPage(legal, "Privacy");
+const Terms = lazyPage(legal, "Terms");
+const Contact = lazyPage(legal, "Contact");
+const About = lazyPage(legal, "About");
+const VideoToMp3 = lazyPage(() => import("./components/VideoTools/VideoToMp3.jsx"));
+const TrimVideo = lazyPage(() => import("./components/VideoTools/TrimVideo.jsx"));
+const MergePdf = lazyPage(() => import("./components/PdfTools/MergePdf.jsx"));
+const SplitPdf = lazyPage(() => import("./components/PdfTools/SplitPdf.jsx"));
+const CompressGif = lazyPage(() => import("./components/GifTools/CompressGif.jsx"));
+const VideoToGif = lazyPage(() => import("./components/GifTools/VideoToGif.jsx"));
+const BlogIndex = lazyPage(() => import("./components/Blog/BlogIndex.jsx"));
+const BlogPost = lazyPage(() => import("./components/Blog/BlogPost.jsx"));
 import { BLOG_INDEX_SLUG, BLOG_POSTS } from "./blog/posts.js";
 import { PRESET_PAGES } from "./presets/presetPages.js";
 import { ROUTE_PATHS } from "./routes.config.js";
@@ -59,6 +70,10 @@ const SLUG_COMPONENTS = {
   convertWebmToMp4: ConvertWebmToMp4,
   videoToMp3: VideoToMp3,
   trimVideo: TrimVideo,
+  mergePdf: MergePdf,
+  splitPdf: SplitPdf,
+  compressGif: CompressGif,
+  videoToGif: VideoToGif,
   privacy: Privacy,
   terms: Terms,
   contact: Contact,
@@ -69,6 +84,7 @@ const SLUG_COMPONENTS = {
     PRESET_PAGES.map((page) => {
       const PresetPage = () => <Presets pageSlug={page.slug} />;
       PresetPage.displayName = `Presets(${page.slug})`;
+      PresetPage.preload = Presets.preload;
       return [page.slug, PresetPage];
     })
   ),
@@ -78,6 +94,7 @@ const SLUG_COMPONENTS = {
     BLOG_POSTS.map((post) => {
       const Post = () => <BlogPost slug={post.slug} />;
       Post.displayName = `BlogPost(${post.slug})`;
+      Post.preload = BlogPost.preload;
       return [post.slug, Post];
     })
   ),
@@ -115,3 +132,12 @@ export const ROUTES = [
   })),
   ...E2E_ROUTES,
 ];
+
+/**
+ * round 48: завантажує чанк сторінки за адресою (main.jsx чекає на це перед
+ * першим рендером). Невідома адреса (404, /s/:id) — нічого не вантажимо.
+ */
+export function preloadRouteFor(pathname, findRoute) {
+  const route = findRoute(ROUTES, pathname);
+  return route?.Component?.preload?.() ?? Promise.resolve();
+}

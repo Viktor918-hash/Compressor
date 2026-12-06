@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import i18n, { setLanguage } from "./i18n/i18n";
 import "./App.css";
@@ -42,13 +42,28 @@ function LangSync({ lang, children }) {
  */
 function PrerenderSignal() {
   useEffect(() => {
+    // Зазвичай — після двох кадрів (helmet уже записав <title>). Але пре-рендер
+    // відкриває 2 вкладки паралельно, а у фоновій вкладці Chrome не викликає
+    // requestAnimationFrame зовсім — тому запасний таймер (round 48: після
+    // переходу на lazy-чанки збірка зрідка падала з "prerender-ready did not
+    // occur within 30s").
+    let fired = false;
+    let raf2;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      document.dispatchEvent(new Event("prerender-ready"));
+    };
     const raf1 = requestAnimationFrame(() => {
-      const raf2 = requestAnimationFrame(() => {
-        document.dispatchEvent(new Event("prerender-ready"));
-      });
-      return () => cancelAnimationFrame(raf2);
+      raf2 = requestAnimationFrame(fire);
     });
-    return () => cancelAnimationFrame(raf1);
+    const timer = setTimeout(fire, 300);
+    return () => {
+      fired = true;
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      clearTimeout(timer);
+    };
   }, []);
   return null;
 }
@@ -77,6 +92,10 @@ function App() {
           <div className="app-main">
             {/* key: після переходу на іншу сторінку межа помилок скидається */}
             <ErrorBoundary key={location.pathname}>
+            {/* round 48: сторінки — lazy-чанки; чанк першої сторінки
+                main.jsx вантажить заздалегідь, тож fallback видно лише
+                на мить при переході між сторінками */}
+            <Suspense fallback={null}>
             <Routes>
               {routesForLang(ROUTES, "uk").map(({ slug, uk, Component }) => (
                 <Route
@@ -142,6 +161,7 @@ function App() {
               ))}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
             </ErrorBoundary>
           </div>
           <Footer />

@@ -31,7 +31,8 @@ import {
   logoSizePx,
   singlePosition,
   tilePositions,
-} from "./watermark";
+} from "./watermark.js";
+import { sendToolUsage } from "../analytics.js";
 
 const SITE_URL = "https://compressphoto.org";
 const MAX_FILE_SIZE = 30 * 1024 * 1024;
@@ -182,7 +183,7 @@ const Watermark = () => {
     [t, releaseDecoded]
   );
 
-  const onDrop = useCallback((accepted) => { if (accepted[0]) loadFile(accepted[0]); }, [loadFile]);
+  const onDrop = useCallback((accepted) => { sendToolUsage("start"); if (accepted[0]) loadFile(accepted[0]); }, [loadFile]);
 
   const onDropRejected = useCallback(
     (rejections) => {
@@ -260,6 +261,7 @@ const Watermark = () => {
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
+      sendToolUsage("done"); // round 48: анонімна статистика інструментів
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
 

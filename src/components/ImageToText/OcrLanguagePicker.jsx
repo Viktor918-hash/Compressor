@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { OCR_LANGS, OCR_MAX_LANGS } from "./imageToText";
+import { OCR_LANGS, OCR_MAX_LANGS } from "./imageToText.js";
 import "./OcrLanguagePicker.css";
 
 /**

@@ -1,11 +1,9 @@
 import { usePersistentState } from "../../hooks/usePersistentState";
 import Panel from "../PanelFile/Panel";
 import CompressOptions from "./CompressOptions";
-import imageCompression from "browser-image-compression";
-// Скрипт воркера віддаємо зі свого домену (за замовчуванням бібліотека
-// підтягує його з cdn.jsdelivr.net при кожному стисненні: це зайвий запит,
-// передача IP стороннім і залежність від CDN).
-import compressionWorkerUrl from "browser-image-compression/dist/browser-image-compression.js?url";
+import { compressImageFile } from "./compressEngine.js";
+import { compressedName } from "./compressPlan.js";
+import { isHeic } from "../../utils/decodeImage.js";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 import SeoHead from "../Seo/SeoHead";
@@ -30,24 +28,6 @@ const isValidOptions = (o) =>
   typeof o.keepSize === "boolean" &&
   [3840, 2560, 1920, 1280].includes(o.maxSide); // = SIDE_CHOICES у CompressOptions.jsx
 
-const compressImage = async (file, { quality, keepSize, maxSide }, signal) => {
-  const options = {
-    initialQuality: quality / 100,
-    useWebWorker: true,
-    libURL: compressionWorkerUrl,
-    signal,
-  };
-  if (keepSize) {
-    options.alwaysKeepResolution = true;
-  } else {
-    options.maxWidthOrHeight = maxSide;
-  }
-  const result = await imageCompression(file, options);
-  // Якщо "стиснений" файл не менший за оригінал (типово для PNG без
-  // зміни розміру) — віддаємо оригінал, щоб не збільшувати файл.
-  return result.size < file.size ? result : file;
-};
-
 // JSON-LD structured data (schema.org) — допомагає Google краще розуміти
 // тип сайту. Опис береться з PAGE_META для мови сторінки (раніше був
 // жорстко українським на всіх мовах).
@@ -66,6 +46,17 @@ const buildJsonLd = (lang, route) => ({
   description: PAGE_META.home[lang].description,
 });
 
+// round 48: + HEIC (фото з iPhone) — зберігаються як JPEG. Порожній MIME:
+// Windows/Android часто не знають типу .heic.
+const HERO_ACCEPT = {
+  "image/jpeg": [],
+  "image/png": [],
+  "image/webp": [],
+  "image/heic": [".heic"],
+  "image/heif": [".heif"],
+  "": [".heic", ".heif"],
+};
+
 const Hero = () => {
   const { t } = useTranslation();
   const lang = usePageLang();
@@ -82,8 +73,9 @@ const Hero = () => {
       </Helmet>
       <Panel
         currentSlug="home"
-        acceptedTypes={{ "image/jpeg": [], "image/png": [], "image/webp": [] }}
-        processFile={(file, { signal } = {}) => compressImage(file, opts, signal)}
+        acceptedTypes={HERO_ACCEPT}
+        processFile={(file, { signal } = {}) => compressImageFile(file, opts, signal)}
+        getOutputName={(name) => compressedName(name, { heic: isHeic({ name }) })}
         dropzoneText={t("hero.dropzone")}
         options={<CompressOptions value={opts} onChange={setOpts} />}
       >

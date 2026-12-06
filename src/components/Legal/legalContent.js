@@ -42,7 +42,8 @@ export const LEGAL_CONTENT = {
           paragraphs: [
             "Ми використовуємо Google Analytics, щоб розуміти, які інструменти популярні. Google Analytics вмикається лише після вашої згоди в банері cookie-згоди; без згоди жоден запит до Google Analytics не надсилається. Ви можете відкликати згоду в будь-який момент через посилання «Налаштування cookies» у футері.",
             "Загальну кількість відвідувань ми рахуємо також через Vercel Web Analytics. Цей сервіс не використовує cookie і не зберігає IP-адреси: він записує лише адресу сторінки, джерело переходу, країну, тип пристрою й браузер, а відвідувача розпізнає за знеособленим хешем, який видаляється через 24 години. Ідентифікатори тимчасових посилань у статистику не потрапляють.",
-            "Ні в Google Analytics, ні у Vercel Web Analytics ми не передаємо імена ваших файлів чи їх вміст.",
+            "Окремо ми рахуємо, скільки разів за день кожен інструмент запускали, завершили чи отримали помилку: зберігаються лише лічильники «дата — інструмент — подія» (база Supabase). Жодних cookie, IP-адрес чи ідентифікаторів — розрізнити окремих людей за цими даними неможливо.",
+            "Ні в Google Analytics, ні у Vercel Web Analytics, ні в лічильники інструментів ми не передаємо імена ваших файлів чи їх вміст.",
           ],
         },
         {
@@ -98,7 +99,8 @@ export const LEGAL_CONTENT = {
           paragraphs: [
             "We use Google Analytics to understand which tools are popular. Google Analytics only loads after you accept our cookie consent banner; without consent, no request to Google Analytics is ever sent. You can withdraw consent at any time via the \"Cookie settings\" link in the footer.",
             "We also count overall visits with Vercel Web Analytics. It uses no cookies and doesn't store IP addresses: it records only the page URL, referrer, country, device type and browser, and recognizes a visitor by an anonymous hash that is discarded after 24 hours. Temporary link IDs are never sent to these statistics.",
-            "We never send file names or file content to either Google Analytics or Vercel Web Analytics.",
+            "Separately, we count how many times per day each tool was started, completed or hit an error: only \"date — tool — event\" counters are stored (in our Supabase database). No cookies, IP addresses or identifiers — individual people cannot be told apart from this data.",
+            "We never send file names or file content to Google Analytics, Vercel Web Analytics or the tool counters.",
           ],
         },
         {
